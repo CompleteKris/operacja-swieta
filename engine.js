@@ -8,11 +8,11 @@ const files = {
   "security/cameras.log": "21:18–21:21 Bernard — jadalnia (obraz ciągły).\n21:18–21:21 Marcel — magazyn (obraz ciągły).\n21:18–21:21 Alfred — stajnia (obraz ciągły).\n21:19:04 Gustaw — jedyna osoba przekraczająca wejście rdzenia, używa karty; brak innych wejść w tej minucie.",
   "personnel/elves.txt": "ELF-04 Marcel — magazynier\nELF-08 Bernard — technik\nELF-12 Gustaw — główny inżynier\nELF-21 Alfred — koordynator transportu",
   "personnel/shift.txt": "Zmiana nocna: 20:00–04:00. Zgłoszenia o dostępie należy przekazywać do działu bezpieczeństwa.",
-  "archive/grille.txt": "STANDARD G4 / DOKUMENTY OBROTOWE\nCztery pozycje nakładki. W każdej pozycji odczyt wierszami: od lewej do prawej, od góry do dołu. Pozycję początkową i kierunek określa agent terenowy.\nIdentyfikator odczytany ze wszystkich czterech pozycji stanowi rdzeń nazwy pliku. Standard nazewnictwa archiwum: [rdzeń]-[sufiks].log. Sufiks przekazuje agent terenowy.",
+  "archive/grille.txt": "STANDARD G4 / DOKUMENTY OBROTOWE\n\nCztery rotacje nakładki. Przy każdej rotacji odczyt wierszami: od lewej do prawej, od góry do dołu. Pozycję początkową i kierunek określa agent terenowy.\n\nIdentyfikator odczytany ze wszystkich czterech rotacji stanowi rdzeń nazwy pliku. Standard nazewnictwa archiwum: [rdzeń]-[sufiks].log. Sufiks przekazuje agent terenowy.\n\nOdczyt pliku: cat [rdzeń]-[sufiks].log",
   "archive/aurora.txt": "A.U.R.O.R.A. — system optymalizacji operacji świątecznych.\nZakres: dostawy, listy, magazyny, produkcja.\nCel: ograniczyć koszty, nieprzewidywalność i procesy o niemierzalnej wartości.",
   "transport/status.txt": "Telemetria awaryjna zapisywana poza standardowym indeksem archiwum. Nazwy plików nie są dostępne w rejestrze publicznym.",
   "archive/gustaw.txt": "[20:40 — NOTATKA PRYWATNA]\nJeżeli moje obawy okażą się słuszne, nie będę mógł przekazać dowodów drogą elektroniczną. Protokół PAPER-01 pozostaje naszym jedynym zabezpieczeniem.",
-  "archive/paper-01.txt": "PAPER-01 / PIERWSZA KORESPONDENCJA\nPrzechwycą treść, lecz niekoniecznie jej początki.\nAutoryzacja: unlock [klucz].",
+  "archive/paper-01.txt": "PAPER-01 / PIERWSZA KORESPONDENCJA\n\nWróć do wiadomości, od której wszystko się zaczęło. Początki bywają ważniejsze niż zakończenia.\n\nAutoryzacja: unlock [klucz].",
   "archive/agent.txt": "DEPARTAMENT OPERACJI TERENOWYCH\nKryptonim: PIERNIK\nLokalizacja: w bezpośrednim otoczeniu odbiorcy\nCechy identyfikacyjne:\n[trzy fakty z config]\nPrzechwycony kod kontaktowy:\nŚEŁIBORZ OC EIW FLODUR"
 }
 // The private transport entry is never registered in the directory index.
@@ -178,6 +178,7 @@ function send(s,raw){
     post(s,'santa','Igorze, udało Ci się. Święta zostały ocalone!')
     post(s,'santa','AURORA popełniła jeden zasadniczy błąd. Próbowała obliczyć wartość czegoś, czego nie da się wyrazić żadną liczbą.')
     post(s,'santa','Prawdziwa magia Świąt nie tkwi w samych prezentach, lecz w tym, że ktoś poświęcił swój czas, żeby sprawić drugiej osobie radość.')
+    post(s,'santa','Pozostała jeszcze jedna rzecz. Trzy pierwsze cyfry kodu reintegracji otworzą depozyt, który masz przed sobą.')
     post(s,'santa','Ale myślę, że o tym przekonasz się już sam. Wesołych Świąt, Igorze. Możesz otworzyć pudełko.')
     return
   }

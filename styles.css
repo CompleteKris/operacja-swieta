@@ -211,9 +211,6 @@ body.game.terminal{background:radial-gradient(ellipse at 50% 17%,#252824,#090b0a
 #cmd{scroll-margin:0}
 .game.terminal main{display:flex;min-height:0}
 .phosphor{overflow-wrap:anywhere}
-dialog button[data-a=topic]{display:flex;width:100%;justify-content:space-between;margin:6px 0}
-dialog button[data-a=topic]:after{content:'›';color:var(--gold)}
-dialog button[data-a=reveal]{color:var(--gold)}
 @media(max-width:650px){
  .game header{padding-block:max(5px,env(safe-area-inset-top)) 6px}
  .game.chat main{padding:0;width:100%}
@@ -249,4 +246,11 @@ dialog button[data-a=reveal]{color:var(--gold)}
 .line[data-r3="control"]{font-weight:bold;font-size:15px;letter-spacing:.08em;padding:15px 6px;border-block:1px solid #bc625f88;color:#ffada2}
 @media (prefers-reduced-motion:no-preference){
  .chat:not(.quiet) #view,.chat:not(.quiet) .contact{transition:background-color .65s,border-color .65s}
+}
+
+#notice:has(button){padding:0;top:max(10px,env(safe-area-inset-top))}
+#notice button{display:flex;align-items:center;gap:8px;pointer-events:auto;background:#f9deb0;color:#14251e;font-size:14px;min-height:44px;padding:10px 14px;border:0;border-radius:10px}
+#notice button svg{width:19px;height:19px}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.quiet) #notice button{animation:enter .22s ease-out}
 }

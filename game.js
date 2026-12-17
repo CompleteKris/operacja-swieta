@@ -11,6 +11,13 @@ function notice(msg){
  clearTimeout(toast);$('#notice').textContent=msg
  toast=setTimeout(()=>$('#notice').textContent='',3400)
 }
+function notifyChat(count){
+ const sender=s.chat.at(-1).who==='aurora'?'AURORA':'Mikołaj'
+ const label=count===1?'Nowa wiadomość':count+' nowe wiadomości'
+ notice('')
+ $('#notice').innerHTML=btn('chat',icon('chat')+sender+' · '+label)
+ tone(610,75,90);tone(865,120,170)
+}
 function later(fn,ms){
  const id=setTimeout(()=>{timers.delete(id);fn()},ms)
  timers.add(id)
@@ -119,6 +126,7 @@ function scrollChat(){
  thread.scrollTop=thread.scrollHeight
 }
 function chatView(){
+ if($('#notice button')){clearTimeout(toast);$('#notice').replaceChildren()}
  const avatar='<svg viewBox="0 0 64 64" aria-hidden="true" class="avatar"><circle cx="32" cy="32" r="32" fill="#32635a"/><path fill="#9b453d" d="M12 27Q10 10 34 8Q53 6 57 23L46 18 51 24Z"/><circle fill="#fff5df" cx="56" cy="23" r="4"/><path fill="#faf1db" d="M13 23H50Q56 54 32 61Q7 52 13 23Z"/><rect x="14" y="23" width="36" height="19" rx="9" fill="#eab48a"/><path stroke="#fff4dd" stroke-width="8" d="M12 24Q31 20 51 24M19 42L30 38M34 38L45 42"/><path stroke="#402e20" stroke-width="3" d="M24 32h1m14 0h1"/><circle cx="32" cy="36" r="4" fill="#da886a"/></svg>'
  $('#view').innerHTML='<div class="contact">'+avatar+'<div><b>Mikołaj</b><small role="status"></small></div>'+btn('skip','Pomiń','','hidden')+icon('radio')+'</div><div id="thread" tabindex="0" aria-label="Historia rozmowy"><div id="message" role="log" aria-label="Wiadomości"></div><div id="typing" hidden aria-label="Mikołaj pisze"><i></i><i></i><i></i></div></div><form id="reply"><input id="chatInput" autocomplete="off" maxlength="800" aria-label="Wiadomość" placeholder="Wiadomość" enterkeyhint="send"><button aria-label="Wyślij">'+icon('send')+'</button></form>'
  for(const m of s.chat.slice(0,s.seen))bubble(m,false)
@@ -329,7 +337,7 @@ function consoleView(){
  $('#view').innerHTML=`
  <div class="crt">
   <div class="tube"><div class="phosphor">
-   <div class="boot">NORTH_POLE_OS &nbsp; [tty01]<br>LOGIN: igor &nbsp; / &nbsp; help</div>
+   <div class="boot">NORTH_POLE_OS &nbsp; [tty01]<br>LOGIN: igor<br>Aby uzyskać pomoc, wpisz <b>help</b>.</div>
    <div id="history" role="log" tabindex="0" aria-label="Historia terminala"></div>
    <form><label><span id="prompt"></span><input id="cmd" aria-label="Polecenie" autocorrect="off" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="250" enterkeyhint="send"></label><button aria-label="Wykonaj">↵</button></form>
   </div></div>
@@ -385,10 +393,13 @@ function consoleView(){
  $('form').onsubmit=e=>{
    e.preventDefault();audio()
    if(!input.value.trim())return
+   const showHelp=input.value.trim().toLowerCase()==='help'
    const count=s.chat.length
    Pole.run(s,input.value,config.agentClues)
    input.value='';input.oninput();save();refresh();input.focus();tone(390,60)
-   if(s.chat.length!==count){
+   if(showHelp)screen.scrollTop=$('#history pre:last-child').offsetTop-12
+   if(s.chat.length>count){
+     notifyChat(s.chat.length-count)
      renderChrome()
      if(!still()&&s.phase==='telemetry')$('.tube').animate?.([
        {transform:'translateX(0)'},{transform:'translateX(2px)'},{transform:'translateX(-1px)'},{transform:'translateX(0)'}
@@ -405,16 +416,7 @@ function panel(title,html){
  modal.scrollTop=0
 }
 function help(){
- const list=Pole.topics(s)
- panel('Pomoc',list.length?list.map(([,name],i)=>btn('topic',name,'','data-index="'+i+'"')).join(''):'<p>Brak dostępnych tematów.</p>')
-}
-function topic(i,level){
- const data=Pole.topics(s)[i]
- if(!data)return
- const names=['Trop','Metoda','Rozwiązanie']
- const steps=names.slice(0,level).map((name,j)=>label(name)+'<p>'+data[j+2]+'</p>').join('')
- const more=level<3?btn('reveal','Odsłoń · '+names[level],'','data-index="'+i+'" data-level="'+(level+1)+'"'):''
- panel(data[1],steps+more+btn('help','Wszystkie tematy'))
+ panel('Pomoc','<p>Potrzebujesz wskazówki? Zapytaj prowadzącego grę.</p>')
 }
 document.addEventListener('change',e=>{
  const k=e.target.dataset.setting
@@ -452,7 +454,6 @@ document.addEventListener('click',e=>{
    clearTimeout(toast);$('#notice').textContent='';render();landscape();break
   case 'close':modal.close();break
   case 'help':help();break
-  case 'topic':case 'reveal':topic(+b.dataset.index,Number(b.dataset.level||0));break
  }
 })
 reduced.addEventListener?.('change',()=>{

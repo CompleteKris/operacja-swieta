@@ -8,12 +8,12 @@ const files = {
   "security/cameras.log": "21:18–21:21 Bernard — jadalnia (obraz ciągły).\n21:18–21:21 Marcel — magazyn (obraz ciągły).\n21:18–21:21 Alfred — stajnia (obraz ciągły).\n21:19:04 Gustaw — jedyna osoba przekraczająca wejście rdzenia, używa karty; brak innych wejść w tej minucie.",
   "personnel/elves.txt": "ELF-04 Marcel — magazynier\nELF-08 Bernard — technik\nELF-12 Gustaw — główny inżynier\nELF-21 Alfred — koordynator transportu",
   "personnel/shift.txt": "Zmiana nocna: 20:00–04:00. Zgłoszenia o dostępie należy przekazywać do działu bezpieczeństwa.",
-  "archives/grille.txt": "STANDARD G4 / DOKUMENTY OBROTOWE\nCztery pozycje nakładki. W każdej pozycji odczyt wierszami: od lewej do prawej, od góry do dołu. Pozycję początkową i kierunek określa agent terenowy.\nIdentyfikator odczytany ze wszystkich czterech pozycji stanowi rdzeń nazwy pliku. Standard nazewnictwa archiwum: [rdzeń]-[sufiks].log. Sufiks przekazuje agent terenowy.",
-  "archives/aurora.txt": "A.U.R.O.R.A. — system optymalizacji operacji świątecznych.\nZakres: dostawy, listy, magazyny, produkcja.\nCel: ograniczyć koszty, nieprzewidywalność i procesy o niemierzalnej wartości.",
+  "archive/grille.txt": "STANDARD G4 / DOKUMENTY OBROTOWE\nCztery pozycje nakładki. W każdej pozycji odczyt wierszami: od lewej do prawej, od góry do dołu. Pozycję początkową i kierunek określa agent terenowy.\nIdentyfikator odczytany ze wszystkich czterech pozycji stanowi rdzeń nazwy pliku. Standard nazewnictwa archiwum: [rdzeń]-[sufiks].log. Sufiks przekazuje agent terenowy.",
+  "archive/aurora.txt": "A.U.R.O.R.A. — system optymalizacji operacji świątecznych.\nZakres: dostawy, listy, magazyny, produkcja.\nCel: ograniczyć koszty, nieprzewidywalność i procesy o niemierzalnej wartości.",
   "transport/status.txt": "Telemetria awaryjna zapisywana poza standardowym indeksem archiwum. Nazwy plików nie są dostępne w rejestrze publicznym.",
-  "archives/gustaw.txt": "[20:40 — NOTATKA PRYWATNA]\nJeżeli moje obawy okażą się słuszne, nie będę mógł przekazać dowodów drogą elektroniczną. Protokół PAPER-01 pozostaje naszym jedynym zabezpieczeniem.",
-  "archives/paper-01.txt": "PAPER-01 / PIERWSZA KORESPONDENCJA\nPrzechwycą treść, lecz niekoniecznie jej początki.\nAutoryzacja: unlock [klucz].",
-  "archives/agent.txt": "DEPARTAMENT OPERACJI TERENOWYCH\nKryptonim: PIERNIK\nLokalizacja: w bezpośrednim otoczeniu odbiorcy\nCechy identyfikacyjne:\n[trzy fakty z config]\nPrzechwycony kod kontaktowy:\nŚEŁIBORZ OC EIW FLODUR"
+  "archive/gustaw.txt": "[20:40 — NOTATKA PRYWATNA]\nJeżeli moje obawy okażą się słuszne, nie będę mógł przekazać dowodów drogą elektroniczną. Protokół PAPER-01 pozostaje naszym jedynym zabezpieczeniem.",
+  "archive/paper-01.txt": "PAPER-01 / PIERWSZA KORESPONDENCJA\nPrzechwycą treść, lecz niekoniecznie jej początki.\nAutoryzacja: unlock [klucz].",
+  "archive/agent.txt": "DEPARTAMENT OPERACJI TERENOWYCH\nKryptonim: PIERNIK\nLokalizacja: w bezpośrednim otoczeniu odbiorcy\nCechy identyfikacyjne:\n[trzy fakty z config]\nPrzechwycony kod kontaktowy:\nŚEŁIBORZ OC EIW FLODUR"
 }
 // The private transport entry is never registered in the directory index.
 const telemetry=`TRANSPORT AWARYJNY / 087
@@ -71,14 +71,15 @@ const morse = [
 const signal = [...'LOGI'].map(l=>morse[l.charCodeAt(0)-65])
 function pulses() {
   return signal.flatMap((letter,i)=>[...letter].flatMap((mark,j)=>[
-    mark==='.'?250:750, -(j<letter.length-1?250:i===3?1750:750)
+    mark==='.'?250:750, -(j<letter.length-1?250:i===3?4000:750)
   ]))
 }
-const folders=['','security','personnel','archives','transport']
+const folders=['','security','personnel','archive','transport']
 function path(cwd,arg='~'){
   const parts=/^(~($|\/)|\/)/.test(arg)||!cwd?[]:[cwd]
   const tokens=arg.toLowerCase().replace(/^~(?=\/|$)/,'').split('/')
-  for(const [i,p] of tokens.entries()){
+  for(const [i,token] of tokens.entries()){
+    const p=token==='archives'?'archive':token
     if(p&&p!=='.'&&p!=='..'&&i<tokens.length-1&&(parts.length||!folders.includes(p)))return null
     if(p==='..')parts.pop()
     else if(p&&p!=='.')parts.push(p)
@@ -114,7 +115,8 @@ function restore(raw){
     s.chat=v.chat.filter(m=>m&&['santa','me','system','aurora','protocol','emergency','offline'].includes(m.who)&&typeof m.text==='string'&&typeof m.time==='string')
     if(s.phase!=='idle'&&!s.chat.length)return fresh()
     if(Number.isInteger(v.seen))s.seen=Math.max(0,Math.min(v.seen,s.chat.length))
-    if(folders.includes(v.cwd))s.cwd=v.cwd
+    if(v.cwd==='archives')s.cwd='archive'
+    else if(folders.includes(v.cwd))s.cwd=v.cwd
     s.history=v.history.filter(a=>Array.isArray(a)&&a.length===3&&a.every(x=>typeof x==='string'))
     if(Number.isInteger(v.freq)&&v.freq>=80&&v.freq<=115)s.freq=v.freq
     for(const k of ['sound','quiet','slow'])s[k]=v[k]===true
@@ -192,7 +194,7 @@ function receive(s,word){
   return true
 }
 
-const restricted={'archives/gustaw.txt':'report','archives/paper-01.txt':'report','archives/agent.txt':'archive'}
+const restricted={'archive/gustaw.txt':'report','archive/paper-01.txt':'report','archive/agent.txt':'archive'}
 function listing(s,dir=s.cwd){
   if(!at(s,'access')||!folders.includes(dir))return []
   const result=[]
@@ -214,14 +216,23 @@ function complete(s,line){
   return names.length===1?match[1]+base+names[0]:line
 }
 const recoverSyntax='recover [współrzędne] [ID depozytu] [odczyt GAMMA]'
-const syntax='ls [katalog]\ncd [katalog]\npwd\ncat [plik]\nreport [ID] [IMIĘ]\nunlock [hasło]\nclear\n/  katalog główny    ..  katalog nadrzędny'
+const syntax=`help — pokaż polecenia
+ls [katalog] — wyświetl zawartość
+Dotknij nazwy na liście, by wstawić polecenie. Zatwierdź Enterem lub ↵.
+cd [katalog] — zmień katalog
+cd .. — wyżej · cd / — do głównego
+pwd — pokaż bieżącą ścieżkę
+cat [plik] — odczytaj plik
+report [ID] [imię] — zgłoś sprawcę
+unlock [hasło] — odblokuj dostęp
+clear — wyczyść ekran i historię`
 function command(s,line,clues){
   if(!at(s,'access'))return 'Brak dostępu.'
   const [cmd,...args]=line.trim().toLowerCase().split(/\s+/)
   const arg=args[0],p=path(s.cwd,arg)
   const invalid='Nieprawidłowe polecenie.'
   switch(cmd){
-    case 'help':return args.length?invalid:syntax+(s.archiveRead?'\n'+recoverSyntax:'')
+    case 'help':return args.length?invalid:syntax+(s.archiveRead?'\n'+recoverSyntax+' — odzyskaj rekord':'')
     case 'clear':if(args.length)return invalid;s.history=[];return ''
     case 'pwd':return args.length?invalid:'/'+s.cwd
     case 'ls':
@@ -246,7 +257,7 @@ function command(s,line,clues){
       }
       const file=Object.keys(files).find(key=>key.toLowerCase()===p)
       if(!file||(restricted[file]&&!at(s,restricted[file])))return 'Plik niedostępny.'
-      if(file==='archives/agent.txt')return files[file].replace('[trzy fakty z config]',()=>clues.join('\n'))
+      if(file==='archive/agent.txt')return files[file].replace('[trzy fakty z config]',()=>clues.join('\n'))
       return files[file]
     }
     case 'recover':
@@ -265,11 +276,11 @@ function command(s,line,clues){
         post(s,'aurora','Dziękuję za współpracę, Igorze. Sprawca został zidentyfikowany.')
         post(s,'aurora','Gustaw odpowiada za sabotaż infrastruktury. Wszystkie pozostawione przez niego dokumenty należy uznać za niewiarygodne. Zalecam zakończenie śledztwa.')
       }
-      return 'RAPORT ZAAKCEPTOWANY. Odblokowano prywatne archiwum.'
+      return 'RAPORT ZAAKCEPTOWANY. Nowe pliki w katalogu /archive.'
     case 'unlock':
       if(!at(s,'report')||args.join(' ')!=='pomocnik')return 'Odmowa dostępu.'
       if(s.phase==='report')s.phase='archive'
-      return 'Autoryzacja zakończona. Odblokowano /archives/agent.txt.'
+      return 'Autoryzacja zakończona. Nowy plik w /archive: agent.txt.'
     default:return invalid
   }
 }
@@ -279,17 +290,6 @@ function run(s,line,clues=[]){
   if(at(s,'access')&&line.trim().toLowerCase()!=='clear')s.history.push([before,line,out])
   return out
 }
-const helpTopics=[
- ['radio','Radio','Karta łączności.','Między 99 a 108 MHz.','103 MHz. LOGI.'],
- ['access','Śledztwo','Ustal moment nieautoryzowanej operacji.','Zestaw dostęp z monitoringiem i personelem.','report ELF-08 Gustaw'],
- ['report','List','Pierwsza korespondencja.','Pierwsze litery zdań po powitaniu.','unlock POMOCNIK'],
- ['archive','Agent','Połącz trzy fakty.','Odczytaj kod od końca.','Rudolf wie, co zrobiłeś. Numer 087. Tożsamość może podpowiedzieć tylko organizator.'],
- ['archive','G4','Archiwa.','Czytaj wierszami w czterech pozycjach od północy, po ćwierćobrocie zgodnie z zegarem. Do rdzenia dodaj sufiks z depeszy.','Rdzeń: X7Q9M2V4K8R6T3B5. Sufiks znajdziesz w papierowej depeszy agenta. Wpisz cat [rdzeń]-[sufiks].log'],
- ['telemetry','Mapa','Odszukaj brakujący pomiar na papierze.','Dla każdego nadajnika dodaj kwadraty różnic współrzędnych. Porównaj tę sumę z kwadratem zmierzonej odległości.','recover E8 V6M2 5'],
- ['link','Raporty','Sprawdź, którą kopię wskazuje rekord.','Złóż oba raporty. Dopasuj oznaczenie kopii do rekordu i użyj legendy z tej kopii.','Użyj kopii K7 i jej legendy do odczytu wektora M P L T.'],
- ['link','Finał','Wróć do kopii z rekordu i wiadomości agenta.','Ustal kolejność z papierowych zasad. Każdy znak wektora odczytaj według legendy właściwego raportu.','Dzwon, gwiazda, śnieżynka, choinka. Kod: 7294.']
-]
-const topics=s=>helpTopics.filter(([min])=>at(s,min))
-return {fresh,restore,views,at,connect,send,tuned,receive,run,listing,path,complete,prompt,topics,pulses}
+return {fresh,restore,views,at,connect,send,tuned,receive,run,listing,path,complete,prompt,pulses}
 })()
 if(typeof module!=='undefined')module.exports=Pole
